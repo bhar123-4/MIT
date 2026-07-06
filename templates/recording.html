@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Recording Module</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial;
+        }
+
+        body{
+            background:#f4f6f9;
+            padding:30px;
+        }
+
+        .card{
+
+            max-width:700px;
+
+            margin:auto;
+
+            background:white;
+
+            padding:30px;
+
+            border-radius:15px;
+
+            box-shadow:0 4px 12px rgba(0,0,0,0.1);
+
+            text-align:center;
+        }
+
+        h1{
+            margin-bottom:25px;
+        }
+
+        .timer{
+
+            font-size:22px;
+
+            font-weight:bold;
+
+            color:#dc3545;
+
+            margin-bottom:20px;
+        }
+
+        button{
+
+            padding:12px 20px;
+
+            border:none;
+
+            border-radius:8px;
+
+            color:white;
+
+            cursor:pointer;
+
+            margin:5px;
+
+            font-size:15px;
+        }
+
+        .start{
+            background:#28a745;
+        }
+
+        .stop{
+            background:#dc3545;
+        }
+
+        .save{
+            background:#007bff;
+        }
+
+        audio{
+            width:100%;
+            margin-top:25px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="card">
+
+        <h1>🎙 Recording Module</h1>
+
+        <div
+            id="timer"
+            class="timer">
+
+            Recording : 0 sec
+
+        </div>
+
+        <button
+            class="start"
+            onclick="startRecording()">
+
+            Start Recording
+
+        </button>
+
+        <button
+            class="stop"
+            onclick="stopRecording()">
+
+            Stop Recording
+
+        </button>
+
+        <button
+            class="save"
+            onclick="saveRecording()">
+
+            Save Audio
+
+        </button>
+
+        <audio
+            id="audioPlayer"
+            controls>
+
+        </audio>
+
+    </div>
+
+<script>
+
+let mediaRecorder;
+
+let audioChunks = [];
+
+let recordedBlob = null;
+
+let timerInterval;
+
+let seconds = 0;
+
+
+// START RECORDING
+
+async function startRecording(){
+
+    const stream =
+        await navigator.mediaDevices.getUserMedia({
+            audio:true
+        });
+
+    mediaRecorder =
+        new MediaRecorder(stream);
+
+    audioChunks = [];
+
+    seconds = 0;
+
+    timerInterval =
+        setInterval(function(){
+
+            seconds++;
+
+            document.getElementById(
+                "timer"
+            ).innerHTML =
+            "Recording : " +
+            seconds +
+            " sec";
+
+        },1000);
+
+    mediaRecorder.start();
+
+    mediaRecorder.ondataavailable =
+        function(event){
+
+            audioChunks.push(
+                event.data
+            );
+
+        };
+
+}
+
+
+// STOP RECORDING
+
+function stopRecording(){
+
+    if(!mediaRecorder)
+        return;
+
+    mediaRecorder.stop();
+
+    clearInterval(
+        timerInterval
+    );
+
+    mediaRecorder.onstop =
+        function(){
+
+            recordedBlob =
+                new Blob(
+                    audioChunks,
+                    {
+                        type:"audio/wav"
+                    }
+                );
+
+            let audioURL =
+                URL.createObjectURL(
+                    recordedBlob
+                );
+
+            document.getElementById(
+                "audioPlayer"
+            ).src = audioURL;
+
+        };
+
+}
+
+
+// SAVE AUDIO
+
+function saveRecording(){
+
+    if(!recordedBlob){
+
+        alert(
+            "No Recording Available"
+        );
+
+        return;
+    }
+
+    let link =
+        document.createElement("a");
+
+    link.href =
+        URL.createObjectURL(
+            recordedBlob
+        );
+
+    link.download =
+        "recording.wav";
+
+    link.click();
+
+}
+
+</script>
+
+</body>
+
+</html>

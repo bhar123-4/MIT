@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- AUTO REFRESH -->
+    <meta http-equiv="refresh" content="5">
+
+    <title>Real-Time Monitoring Dashboard</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+        }
+
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f6f9;
+            padding:20px;
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:30px;
+            color:#333;
+        }
+
+        .dashboard{
+
+            display:grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+
+            gap:20px;
+        }
+
+        .card{
+
+            background:white;
+
+            padding:20px;
+
+            border-radius:12px;
+
+            box-shadow:0 2px 10px rgba(0,0,0,0.1);
+
+        }
+
+        .card h2{
+
+            margin-bottom:15px;
+
+            color:#222;
+
+            border-bottom:2px solid #eee;
+
+            padding-bottom:10px;
+        }
+
+        .stat{
+
+            font-size:28px;
+
+            font-weight:bold;
+
+            color:#007bff;
+
+            margin-top:10px;
+        }
+
+        ul{
+
+            list-style:none;
+
+            margin-top:10px;
+        }
+
+        ul li{
+
+            padding:10px;
+
+            background:#f9f9f9;
+
+            margin-bottom:8px;
+
+            border-radius:8px;
+
+            border-left:5px solid #007bff;
+        }
+
+        .status-processing{
+
+            color:orange;
+
+            font-weight:bold;
+        }
+
+        .status-completed{
+
+            color:green;
+
+            font-weight:bold;
+        }
+
+        .server-box{
+
+            margin-top:15px;
+        }
+
+        .progress{
+
+            width:100%;
+
+            background:#ddd;
+
+            border-radius:10px;
+
+            overflow:hidden;
+
+            margin-top:5px;
+
+            margin-bottom:15px;
+        }
+
+        .progress-bar{
+
+            height:20px;
+
+            text-align:center;
+
+            color:white;
+
+            line-height:20px;
+        }
+
+        .cpu{
+            background:#007bff;
+        }
+
+        .ram{
+            background:#28a745;
+        }
+
+        .disk{
+            background:#dc3545;
+        }
+
+        .empty{
+
+            color:gray;
+
+            font-style:italic;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Admin Real-Time Monitoring Dashboard</h1>
+
+    <div class="dashboard">
+
+        <!-- ACTIVE USERS -->
+
+        <div class="card">
+
+            <h2>Current Active Users</h2>
+
+            <div class="stat">
+
+                {{ active_user_count }}
+
+            </div>
+
+            <ul>
+
+                {% if active_user_list %}
+
+                    {% for user in active_user_list %}
+
+                        <li>{{ user }}</li>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">No Active Users</p>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
+        <!-- ONGOING UPLOADS -->
+
+        <div class="card">
+
+            <h2>Ongoing Uploads</h2>
+
+            <ul>
+
+                {% if uploads %}
+
+                    {% for upload in uploads %}
+
+                        <li>
+
+                            <strong>{{ upload.file }}</strong>
+
+                            <br>
+
+                            Status:
+                            <span class="
+                                {% if upload.status == 'Completed' %}
+                                    status-completed
+                                {% else %}
+                                    status-processing
+                                {% endif %}
+                            ">
+
+                                {{ upload.status }}
+
+                            </span>
+
+                            <br>
+
+                            Time: {{ upload.time }}
+
+                        </li>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">No Upload Activity</p>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
+        <!-- PROCESSING STATUS -->
+
+        <div class="card">
+
+            <h2>Processing Status</h2>
+
+            <ul>
+
+                {% if processing %}
+
+                    {% for task in processing %}
+
+                        <li>
+
+                            <strong>{{ task.file }}</strong>
+
+                            <br>
+
+                            Status:
+                            <span class="
+                                {% if task.status == 'Completed' %}
+                                    status-completed
+                                {% else %}
+                                    status-processing
+                                {% endif %}
+                            ">
+
+                                {{ task.status }}
+
+                            </span>
+
+                        </li>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="empty">No Processing Tasks</p>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
+        <!-- SERVER LOAD -->
+
+        <div class="card">
+
+            <h2>Server Load</h2>
+
+            <!-- CPU -->
+
+            <div class="server-box">
+
+                <strong>CPU Usage: {{ cpu }}%</strong>
+
+                <div class="progress">
+
+                    <div
+                        class="progress-bar cpu"
+                        style="width: {{ cpu }}%;"
+                    >
+
+                        {{ cpu }}%
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RAM -->
+
+            <div class="server-box">
+
+                <strong>RAM Usage: {{ ram }}%</strong>
+
+                <div class="progress">
+
+                    <div
+                        class="progress-bar ram"
+                        style="width: {{ ram }}%;"
+                    >
+
+                        {{ ram }}%
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- DISK -->
+
+            <div class="server-box">
+
+                <strong>Disk Usage: {{ disk }}%</strong>
+
+                <div class="progress">
+
+                    <div
+                        class="progress-bar disk"
+                        style="width: {{ disk }}%;"
+                    >
+
+                        {{ disk }}%
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

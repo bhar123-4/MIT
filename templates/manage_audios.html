@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Manage Audios</title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            background:#f2f2f2;
+            padding:20px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:white;
+        }
+
+        th, td{
+            border:1px solid #ddd;
+            padding:12px;
+            text-align:center;
+        }
+
+        th{
+            background:#333;
+            color:white;
+        }
+
+        a{
+            text-decoration:none;
+            color:white;
+            padding:8px 12px;
+            border-radius:5px;
+        }
+
+        .download{
+            background:green;
+        }
+
+        .delete{
+            background:red;
+        }
+
+        .back{
+            background:black;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Uploaded Audio Management</h1>
+
+    <br>
+
+    <a href="/admin" class="back">
+        Back
+    </a>
+
+    <br><br>
+
+    <table>
+
+        <tr>
+
+            <th>ID</th>
+            <th>File Name</th>
+            <th>Uploaded By</th>
+            <th>Play Audio</th>
+            <th>Download</th>
+            <th>Delete</th>
+
+        </tr>
+
+        {% for audio in audios %}
+
+        <tr>
+
+            <td>{{ audio[0] }}</td>
+
+            <td>{{ audio[1] }}</td>
+
+            <td>{{ audio[3] }}</td>
+
+            <td>
+
+                <audio controls>
+
+                 <source
+                     src="/uploads/{{ audio[1] }}"
+                    type="audio/wav"
+                 >
+
+                </audio>
+            </td>
+
+            <td>
+
+                <a
+                    href="/download_audio/{{ audio[0] }}"
+                    class="download"
+                >
+                    Download
+                </a>
+
+            </td>
+
+            <td>
+
+                <a
+                    href="/delete_audio/{{ audio[0] }}"
+                    class="delete"
+                >
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+</body>
+</html>

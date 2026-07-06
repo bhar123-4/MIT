@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>User Management</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f7fc;
+            padding:30px;
+        }
+
+        .topbar{
+
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:30px;
+        }
+
+        .title{
+
+            font-size:40px;
+            color:#333;
+            font-weight:bold;
+        }
+
+        .dashboard-btn{
+
+            text-decoration:none;
+            background:#007bff;
+            color:white;
+            padding:12px 20px;
+            border-radius:8px;
+            font-size:16px;
+        }
+
+        .dashboard-btn:hover{
+            background:#0056b3;
+        }
+
+        .table-container{
+
+            background:white;
+            padding:25px;
+            border-radius:15px;
+            box-shadow:0 5px 15px rgba(0,0,0,0.1);
+            overflow-x:auto;
+        }
+
+        table{
+
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th{
+
+            background:#1f2937;
+            color:white;
+            padding:15px;
+            font-size:18px;
+        }
+
+        td{
+
+            padding:15px;
+            text-align:center;
+            border-bottom:1px solid #ddd;
+            font-size:16px;
+        }
+
+        tr:hover{
+            background:#f9f9f9;
+        }
+
+        .btn{
+
+            padding:10px 15px;
+            border-radius:6px;
+            text-decoration:none;
+            color:white;
+            font-size:14px;
+            margin:3px;
+            display:inline-block;
+        }
+
+        .delete{
+            background:#dc3545;
+        }
+
+        .delete:hover{
+            background:#b02a37;
+        }
+
+        .block{
+            background:#ff9800;
+        }
+
+        .block:hover{
+            background:#cc7a00;
+        }
+
+        .unblock{
+            background:#28a745;
+        }
+
+        .unblock:hover{
+            background:#1e7e34;
+        }
+
+        .update{
+
+            background:#007bff;
+            color:white;
+            border:none;
+            padding:8px 12px;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        .update:hover{
+            background:#0056b3;
+        }
+
+        select{
+
+            padding:8px;
+            border-radius:5px;
+        }
+
+        .status-active{
+
+            color:green;
+            font-weight:bold;
+        }
+
+        .status-blocked{
+
+            color:red;
+            font-weight:bold;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+
+    <div class="topbar">
+
+        <h1 class="title">
+            User Management
+        </h1>
+
+        <a href="/admin" class="dashboard-btn">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="table-container">
+
+        <table>
+
+            <tr>
+
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Change Role</th>
+                <th>Actions</th>
+
+            </tr>
+
+            {% for user in users %}
+
+            <tr>
+
+                <td>{{ user[0] }}</td>
+
+                <td>{{ user[1] }}</td>
+
+                <td>{{ user[2] }}</td>
+
+                <td>{{ user[4] }}</td>
+
+                <td>
+
+                     {% if user[5] == "blocked" %}
+
+                        <span class="status-blocked">
+                            Blocked
+                        </span>
+
+                    {% elif user[1] in active_users %}
+
+                        <span class="status-active">
+                            Online
+                        </span>
+
+                    {% else %}
+
+                        <span style="color:gray; font-weight:bold;">
+                            Offline
+                        </span>
+
+                    {% endif %}
+
+                </td>
+
+                <!-- CHANGE ROLE -->
+
+                <td>
+
+                    <form action="/edit_role/{{ user[0] }}" method="POST">
+
+                        <select name="role">
+
+                            <option value="user">
+                                User
+                            </option>
+
+                            <option value="admin">
+                                Admin
+                            </option>
+
+                        </select>
+
+                        <button type="submit" class="update">
+                            Update
+                        </button>
+
+                    </form>
+
+                </td>
+
+                <!-- ACTIONS -->
+
+                <td>
+
+                    <a
+                        href="/delete_user/{{ user[0] }}"
+                        class="btn delete"
+                    >
+                        Delete
+                    </a>
+
+                    {% if user[5] == "active" %}
+
+                    <a
+                        href="/block_user/{{ user[0] }}"
+                        class="btn block"
+                    >
+                        Block
+                    </a>
+
+                    {% else %}
+
+                    <a
+                        href="/unblock_user/{{ user[0] }}"
+                        class="btn unblock"
+                    >
+                        Unblock
+                    </a>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</body>
+
+</html>

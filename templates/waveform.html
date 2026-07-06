@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Audio Waveform</title>
+
+   
+
+    <style>
+
+        body{
+            font-family:Arial, sans-serif;
+            background:#f4f6f9;
+            padding:40px;
+            text-align:center;
+        }
+
+        h1{
+            margin-bottom:30px;
+            color:#333;
+        }
+
+        #waveform{
+            width:90%;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:12px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .controls{
+            margin-top:25px;
+        }
+
+        button{
+
+            padding:12px 20px;
+            margin:10px;
+            border:none;
+            border-radius:8px;
+            cursor:pointer;
+            color:white;
+            font-size:16px;
+        }
+
+        .play{
+            background:#28a745;
+        }
+
+        .pause{
+            background:#dc3545;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Audio Waveform Visualization</h1>
+
+    <!-- WAVEFORM CONTAINER -->
+    <div id="waveform"></div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+
+        <button class="play" onclick="wavesurfer.play()">
+            Play
+        </button>
+
+        <button class="pause" onclick="wavesurfer.pause()">
+            Pause
+        </button>
+
+    </div>
+
+    <script src="https://unpkg.com/wavesurfer.js"></script>
+
+<script>
+
+let wavesurfer;
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    wavesurfer = WaveSurfer.create({
+
+        container: '#waveform',
+
+        waveColor: '#007bff',
+
+        progressColor: '#28a745',
+
+        height: 120
+
+    });
+
+    wavesurfer.load(
+        "/uploads/{{ audio_file }}"
+    );
+
+    wavesurfer.on('ready', function () {
+
+        console.log("Audio Loaded Successfully");
+
+    });
+
+    wavesurfer.on('error', function (e) {
+
+        console.log("WaveSurfer Error:", e);
+
+    });
+
+
+
+    wavesurfer.load("/uploads/{{ audio_file }}");
+
+});
+
+</script>
+<audio controls>
+    <source src="/uploads/{{ audio_file }}">
+</audio>
+
+</body>
+
+</html>

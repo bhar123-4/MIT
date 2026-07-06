@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Language Analytics Dashboard</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            background:#f4f7fc;
+            padding:30px;
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:40px;
+            color:#333;
+        }
+
+        .container{
+            display:grid;
+            grid-template-columns:repeat(2,1fr);
+            gap:25px;
+        }
+
+        .card{
+            background:white;
+            padding:25px;
+            border-radius:12px;
+            box-shadow:0px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2{
+            margin-bottom:15px;
+            color:#444;
+            font-size:22px;
+        }
+
+        .value{
+            font-size:32px;
+            font-weight:bold;
+            color:#007bff;
+            margin-bottom:10px;
+        }
+
+        p{
+            color:#555;
+            font-size:16px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+
+        table th,
+        table td{
+            border:1px solid #ddd;
+            padding:12px;
+            text-align:center;
+        }
+
+        table th{
+            background:#007bff;
+            color:white;
+        }
+
+        table tr:nth-child(even){
+            background:#f9f9f9;
+        }
+
+        @media(max-width:768px){
+
+            .container{
+                grid-template-columns:1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Language Analytics Dashboard</h1>
+
+    <div class="container">
+
+        <!-- Most Used Language -->
+        <div class="card">
+
+            <h2>Most Used Language</h2>
+
+            {% if most_used_language %}
+
+                <div class="value">
+                    {{ most_used_language[0] }}
+                </div>
+
+                <p>Total Uses : {{ most_used_language[1] }}</p>
+
+            {% else %}
+
+                <p>No Data Available</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Total Translations -->
+        <div class="card">
+
+            <h2>Total Translations</h2>
+
+            <div class="value">
+                {{ translation_count }}
+            </div>
+
+        </div>
+
+        <!-- Active Users -->
+        <div class="card">
+
+            <h2>Active Users</h2>
+
+            <div class="value">
+                {{ active_users }}
+            </div>
+
+        </div>
+
+        <!-- Daily Uploads -->
+        <div class="card">
+
+            <h2>Daily Uploads</h2>
+
+            <table>
+
+                <tr>
+                    <th>Date</th>
+                    <th>Uploads</th>
+                </tr>
+
+                {% for day in daily_uploads %}
+
+                <tr>
+                    <td>{{ day[0] }}</td>
+                    <td>{{ day[1] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

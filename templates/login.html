@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <style>
+
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: #d2e6fc;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .login-container{
+            width: 350px;
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .login-container h1{
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .input-box{
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .input-box:focus{
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0px 0px 5px rgba(0,123,255,0.5);
+        }
+
+        .login-btn{
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #007bff;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover{
+            background: #0056b3;
+            transform: scale(1.03);
+        }
+
+        .signup-link{
+            display: block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #007bff;
+            font-size: 15px;
+        }
+
+        .signup-link:hover{
+            text-decoration: underline;
+        }
+
+        .toast{
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    color: white;
+    border-radius: 8px;
+    font-size: 16px;
+    animation: fadeOut 4s forwards;
+    z-index: 1000;
+}
+
+.success{
+    background-color: #28a745;
+}
+
+.error{
+    background-color: #dc3545;
+}
+
+@keyframes fadeOut{
+
+    0%{
+        opacity: 1;
+    }
+
+    80%{
+        opacity: 1;
+    }
+
+    100%{
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+
+            <div class="toast {{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+    <div class="login-container">
+
+        <h1>Login Page</h1>
+
+        <form method="POST">
+
+            <input type="email" 
+                   name="email" 
+                   placeholder="Email Address" 
+                   class="input-box" 
+                   required>
+
+            <input type="password" 
+                   name="password" 
+                   placeholder="Password" 
+                   class="input-box" 
+                   required>
+
+            <button type="submit" class="login-btn">
+                Login
+            </button>
+
+        </form>
+
+        <a href="/signup" class="signup-link">
+            Don't have an account? Signup
+        </a>
+
+    </div>
+
+</body>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+
+            <div class="toast {{ category }}">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+</html>

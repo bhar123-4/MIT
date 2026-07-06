@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: #e0eaf5;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .signup-container{
+            width: 380px;
+            background: lch(91.73% 15.69 219.94 / 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .signup-container h1{
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .input-box{
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .input-box:focus{
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0px 0px 5px rgba(0,123,255,0.5);
+        }
+
+        select{
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        .signup-btn{
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #007bff;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .signup-btn:hover{
+            background: #0056b3;
+            transform: scale(1.03);
+        }
+
+        .login-link{
+            display: block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #007bff;
+            font-size: 15px;
+        }
+
+        .login-link:hover{
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="signup-container">
+
+        <h1>Create Account</h1>
+
+        <form method="POST">
+
+            <input type="text" 
+                   name="fullname" 
+                   placeholder="Full Name" 
+                   class="input-box" 
+                   required>
+
+            <input type="email" 
+                   name="email" 
+                   placeholder="Email Address" 
+                   class="input-box" 
+                   required>
+
+            <input type="password" 
+                   name="password" 
+                   placeholder="Password" 
+                   class="input-box" 
+                   required>
+
+            <select name="role">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <button type="submit" class="signup-btn">
+                Signup
+                
+            </button>
+
+        </form>
+
+        <a href="/login" class="login-link">
+            Already have an account? Login
+        </a>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Room</title>
+<style>
+            *{
+                margin:0;
+                padding:0;
+                box-sizing:border-box;
+                font-family:Arial, sans-serif;
+            }
+
+            body{
+                background:#f4f6f9;
+                padding:20px;
+            }
+
+            .container{
+                max-width:1000px;
+                margin:auto;
+            }
+
+            h1{
+                text-align:center;
+                margin-bottom:25px;
+                color:#333;
+            }
+
+            /* CARD DESIGN */
+
+            .card{
+                background:#fff;
+                padding:25px;
+                border-radius:15px;
+                box-shadow:0 4px 12px rgba(0,0,0,0.1);
+                margin-bottom:20px;
+            }
+
+            /* INPUT */
+
+            input{
+                width:70%;
+                padding:12px;
+                border:1px solid #ccc;
+                border-radius:8px;
+                font-size:15px;
+            }
+
+            input:focus{
+                outline:none;
+                border-color:#007bff;
+            }
+
+            /* BUTTONS */
+
+            button{
+                padding:12px 18px;
+                border:none;
+                border-radius:8px;
+                color:white;
+                font-size:14px;
+                font-weight:bold;
+                cursor:pointer;
+                transition:0.3s;
+            }
+
+            button:hover{
+                opacity:0.9;
+            }
+
+            .join-btn{
+                background:#007bff;
+            }
+
+            .start-btn{
+                background:#28a745;
+            }
+
+            .stop-btn{
+                background:#dc3545;
+            }
+
+            .save{
+                background:#17a2b8;
+            }
+
+            /* ACTIVE SPEAKER */
+
+            #activeSpeaker{
+                text-align:center;
+                color:#28a745;
+                font-size:20px;
+            }
+
+            /* PARTICIPANTS */
+
+            #participantGrid{
+                display:grid;
+                grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+                gap:15px;
+            }
+
+            .participant{
+                background:#f8f9fa;
+                padding:20px;
+                text-align:center;
+                border-radius:12px;
+                border:2px solid #ddd;
+                transition:0.3s;
+                font-weight:bold;
+            }
+
+            .active-user{
+                border-color:#28a745;
+                background:#e8f5e9;
+                box-shadow:0 0 10px rgba(40,167,69,0.3);
+            }
+
+            /* RECORDING SECTION */
+
+            .record-buttons{
+                display:flex;
+                justify-content:center;
+                gap:15px;
+                margin-bottom:15px;
+                flex-wrap:wrap;
+            }
+
+            #timer{
+                text-align:center;
+                margin-top:15px;
+                margin-bottom:15px;
+                font-size:18px;
+                font-weight:bold;
+                color:#dc3545;
+            }
+
+            /* AUDIO PLAYER */
+
+            audio{
+                width:100%;
+                margin-top:15px;
+                border-radius:8px;
+            }
+
+            /* RESPONSIVE */
+
+            @media(max-width:768px){
+
+                input{
+                    width:100%;
+                    margin-bottom:10px;
+                }
+
+                button{
+                    width:100%;
+                    margin-top:10px;
+                }
+
+                .record-buttons{
+                    flex-direction:column;
+                }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>👥 Meeting Room</h1>
+
+    <!-- ROOM -->
+
+    <div class="card">
+
+        <h3>Join Meeting</h3>
+        <br>
+
+        <input
+            type="text"
+            id="roomId"
+            placeholder="Enter Room ID">
+
+        <button
+            class="join-btn"
+            onclick="joinRoom()">
+            Join Room
+        </button>
+
+    </div>
+
+    <!-- SPEAKER -->
+
+    <div class="card">
+
+        <h3 id="activeSpeaker">
+            🎤 Waiting...
+        </h3>
+
+    </div>
+
+    <!-- PARTICIPANTS -->
+
+    <div class="card">
+
+        <h3>
+            Participants
+            (<span id="participantCount">0</span>)
+        </h3>
+
+        <br>
+
+        <div id="participantGrid"></div>
+
+    </div>
+
+    <!-- RECORDING -->
+
+    <div class="card">
+
+        <h1>🎙 Recording Module</h1>
+
+        <button
+            class="start-btn"
+            onclick="startRecording()">
+
+            Start Recording
+
+        </button>
+
+        <button
+            class="stop-btn"
+            onclick="stopRecording()">
+
+            Stop Recording
+
+        </button>
+
+        <button
+            class="save"
+            onclick="saveAudio()">
+
+            Save Audio
+
+        </button>
+         <div
+            id="timer"
+            class="timer">
+
+            Recording : 0 sec
+
+        </div>
+
+        <audio
+            id="audioPlayer"
+            controls>
+
+        </audio>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+const socket = io();
+
+let roomId = "";
+let username = prompt("Enter Your Name") || "User";
+
+let mediaRecorder;
+let audioChunks = [];
+let recordedBlob = null;
+
+let seconds = 0;
+let timer;
+
+// JOIN ROOM
+
+function joinRoom(){
+
+    roomId =
+        document.getElementById("roomId")
+        .value
+        .trim();
+
+    if(!roomId){
+        alert("Enter Room ID");
+        return;
+    }
+
+    socket.emit("join_room",{
+        room:roomId,
+        username:username
+    });
+
+    document.getElementById(
+        "activeSpeaker"
+    ).innerHTML =
+    "🎤 Connected";
+
+}
+
+// PARTICIPANTS
+
+socket.on("room_users",function(data){
+
+    let grid =
+        document.getElementById(
+            "participantGrid"
+        );
+
+    grid.innerHTML = "";
+
+    data.users.forEach(user=>{
+
+        grid.innerHTML += `
+            <div
+                class="participant"
+                id="user_${user}">
+                👤 ${user}
+            </div>
+        `;
+
+    });
+
+    document.getElementById(
+        "participantCount"
+    ).innerHTML =
+    data.users.length;
+
+});
+
+// ACTIVE SPEAKER
+
+socket.on("speaker_changed",function(data){
+
+    document.getElementById(
+        "activeSpeaker"
+    ).innerHTML =
+    data.username
+    ? `🎤 ${data.username} Speaking`
+    : "🎤 Waiting...";
+
+    document
+    .querySelectorAll(".participant")
+    .forEach(card=>{
+        card.classList.remove(
+            "active-user"
+        );
+    });
+
+    let active =
+        document.getElementById(
+            "user_" + data.username
+        );
+
+    if(active){
+        active.classList.add(
+            "active-user"
+        );
+    }
+
+});
+
+// RECEIVE AUDIO
+
+socket.on("receive_audio",function(data){
+
+    if(data.username !== username){
+
+        let audio =
+            new Audio(data.audio);
+
+        audio.play();
+
+    }
+
+});
+
+// START RECORDING
+
+async function startRecording(){
+
+    if(!roomId){
+        alert("Join Room First");
+        return;
+    }
+
+    const stream =
+        await navigator
+        .mediaDevices
+        .getUserMedia({
+            audio:true
+        });
+
+    mediaRecorder =
+        new MediaRecorder(stream);
+
+    audioChunks = [];
+
+    socket.emit(
+        "active_speaker",
+        {
+            room:roomId,
+            username:username
+        }
+    );
+
+    mediaRecorder.start(1000);
+
+    seconds = 0;
+
+    timer = setInterval(()=>{
+
+        seconds++;
+
+        document.getElementById(
+            "timer"
+        ).innerHTML =
+        `Recording: ${seconds} sec`;
+
+    },1000);
+
+    mediaRecorder.ondataavailable =
+    function(event){
+
+        audioChunks.push(
+            event.data
+        );
+
+        let reader =
+            new FileReader();
+
+        reader.readAsDataURL(
+            event.data
+        );
+
+        reader.onloadend =
+        function(){
+
+            socket.emit(
+                "audio_chunk",
+                {
+                    room:roomId,
+                    username:username,
+                    audio:reader.result
+                }
+            );
+
+        };
+
+    };
+
+}
+
+// STOP RECORDING
+
+function stopRecording(){
+
+    if(!mediaRecorder) return;
+
+    mediaRecorder.stop();
+
+    clearInterval(timer);
+
+    socket.emit(
+        "active_speaker",
+        {
+            room:roomId,
+            username:""
+        }
+    );
+
+    mediaRecorder.onstop =
+    async function(){
+
+        recordedBlob =
+            new Blob(
+                audioChunks,
+                {
+                    type:"audio/wav"
+                }
+            );
+
+        let audioURL =
+            URL.createObjectURL(
+                recordedBlob
+            );
+
+        document
+        .getElementById(
+            "recordedAudioPlayer"
+        ).src = audioURL;
+
+        await saveRecording();
+
+    };
+
+}
+
+// SAVE TO SERVER
+async function saveAudio(){
+
+    if(!recordedBlob){
+        alert("No recording available");
+        return;
+    }
+
+    let formData = new FormData();
+
+    formData.append(
+        "audio",
+        recordedBlob,
+        "recording.wav"
+    );
+
+    let response = await fetch("/save_recording",{
+        method:"POST",
+        body:formData
+    });
+
+    let data = await response.json();
+
+    console.log(data);
+
+    alert("Audio Saved Successfully\n" + data.filename);
+
+}
+
+</script>
+
+</body>
+</html>

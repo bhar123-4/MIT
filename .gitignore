@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+
+venv/
+.env
+
+uploads/
+*.wav
+*.mp3
+
+ffmpeg-8.1.1/
+
+DATABASE/
+users.db
+
+.vscode/

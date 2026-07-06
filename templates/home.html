@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body{
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+           background-image: url("/static/homebg.jfif");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+}
+
+        .container{
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+            width: 350px;
+        }
+
+        h1{
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .btn{
+            display: inline-block;
+            text-decoration: none;
+            padding: 12px 25px;
+            margin: 10px;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: 0.3s;
+            color: white;
+        }
+
+        .signup{
+            background-color: #28a745;
+        }
+
+        .signup:hover{
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+
+        .login{
+            background-color: #007bff;
+        }
+
+        .login:hover{
+            background: #0056b3;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Flask Home Page Working</h1>
+
+        <a href="/signup" class="btn signup">Signup</a>
+        <a href="/login" class="btn login">Login</a>
+    </div>
+
+</body>
+</html>

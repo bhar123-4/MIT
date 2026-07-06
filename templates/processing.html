@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2: Audio Analysis & Processing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f4f6;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .box{
+            background:white;
+            border-radius:15px;
+            padding:20px;
+            box-shadow:0 4px 12px rgba(0,0,0,0.08);
+        }
+        .box h2 {
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        /* TOP FILE MANAGEMENT VIEW */
+        .upload-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        input[type="file"] {
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #bd2130;
+        }
+
+        .audio-preview-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            margin-bottom:20px;
+            border: 1px dashed #cbd5e0;
+            width: 100%;
+        }
+        
+        /* SPLIT WORKSPACE WINDOWS */
+        .main-container{
+            display:flex;
+            margin-top: 15px;
+            gap:20px;
+            width:100%;
+            margin-bottom:20px;
+            
+        }
+
+        .workspace-block{
+            flex:1;          
+            min-width:0;
+        }
+
+        .speaker-section{
+            width:100%;
+        }
+
+        textarea {
+            width: 100%;
+            height: 380px;
+            resize: none;
+            border: 1px solid #e2e8f0;
+            outline: none;
+            font-size: 15px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            color: #2d3748;
+        }
+
+        #speaker_output {
+            height: 250px;
+        }
+
+        textarea:focus {
+            background: white;
+            border-color: #007bff;
+        }
+
+        .action-buttons {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            background-color: white;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #007bff;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        @media(max-width:900px){
+            .main-container{
+                flex-direction:column;
+            }
+        }
+        #transcription,
+        #translation{
+            width:100%;
+            height:380px
+            
+            
+        }
+
+        #speaker_output{
+            width:100%;
+            height:250px;
+        }
+        #audioProcessingModule,
+        #recordingModule{
+            display:none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Analysis Engine — Module 2</h1>
+
+        <div class="box">
+
+        <h2>📂 Upload Audio and text File</h2>
+
+        <input
+            type="file"
+            id="audioFile"
+            accept="audio/*,.txt,.pdf,.doc,.docx"
+            onchange="handleFileSelection()">
+
+        
+          
+        <div class="audio-preview-box">
+
+            <h3>Uploaded Audio</h3>
+
+            <audio
+                id="uploadedAudioPlayer"
+                controls>
+            </audio>
+            <br><br>
+
+                <button onclick="uploadSelectedAudio()">
+                    Upload 
+                </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MAIN CONTENT -->
+
+<!-- Top Row -->
+<div id="audioProcessingModule">
+<div class="main-container">
+
+    <!-- Audio Transcription -->
+
+    <div class="workspace-block">
+
+        <div class="box">
+
+            <h2>Audio to Text Transcription</h2>
+
+            <textarea
+                id="transcription"
+                readonly>
+            </textarea>
+
+        </div>
+
+    </div>
+
+    <!-- Translation -->
+
+    <div class="workspace-block">
+    <div class="box">
+        <h2>Translated Text</h2>
+        <label>Select Translation Language:</label>
+
+            <select id="audio_language">
+
+                <option value="auto">malayalam</option>
+                <option value="ta">Tamil</option>
+                <option value="te">Telugu</option>
+                <option value="kn">Kannada</option>
+                <option value="hi">Hindi</option>
+                <option value="en">English</option>
+
+            </select>
+
+        <textarea id="translation" readonly></textarea>
+
+        <div class="action-buttons">
+            <button onclick="translateConversation()">
+                🌐 Translate Conversation
+            </button>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<!-- Bottom Row -->
+
+<div class="speaker-section">
+
+    <div class="box">
+
+        <h2>Speaker-wise Conversation</h2>
+
+        <textarea
+            id="speaker_output"
+            readonly>
+        </textarea>
+
+        <div class="action-buttons">
+
+            <button onclick="runSpeakerDiarization()">
+                🗣 Run Speaker Diarization
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<div id="recordingModule" style="display:none">
+
+    <div class="box">
+
+        <h2>Meeting Recording</h2>
+
+        
+
+        <button onclick="startRecording()">
+            🎙 Start Meeting Recording
+        </button>
+
+        <button onclick="stopRecording()">
+            ⏹ Stop Recording
+        </button>
+
+        <br><br>
+
+        <audio id="recordedAudio" controls></audio>
+
+        <br><br>
+
+        <div id="waveform"
+             style="
+                height:120px;
+                border:1px solid #ddd;
+                border-radius:10px;">
+        </div>
+
+        <br>
+
+        <button onclick="runSpeakerDiarization()">
+            🗣 Run Speaker Diarization
+        </button>
+
+    </div>
+
+</div>
+</div>
+<script src="https://unpkg.com/wavesurfer.js"></script>
+
+    <script>
+        // Global anchor reference to access media recorded across parent scopes or memory buffers
+        let activeAudioBlob = window.latestMeetingBlob || null;
+
+        // Verify incoming assets or establish fallback references
+        window.addEventListener('focus', () => {
+            if (window.latestMeetingBlob && !activeAudioBlob) {
+                activeAudioBlob = window.latestMeetingBlob;
+                const audioURL = URL.createObjectURL(activeAudioBlob);
+                document.getElementById("uploadedAudioPlayer").src = audioURL;
+                console.log("Module 2: Successfully ingested binary chunk array from parent memory node.");
+            }
+        });
+
+        // Local Audio Input Vector Mapping
+        function previewSelectedAudio() {
+            const fileInput = document.getElementById("audioFile");
+            const file = fileInput.files[0];
+            if (file) {
+                activeAudioBlob = null; // Overwrite recorded data if a physical file is provided instead
+                const audioURL = URL.createObjectURL(file);
+                document.getElementById("uploadedAudioPlayer").src = audioURL;
+            }
+        }
+
+        // Standard Pipeline Ingestion
+        function uploadSelectedAudio() {
+
+    const fileInput = document.getElementById("audioFile");
+
+    if (fileInput.files.length === 0) {
+        alert("Please select a file.");
+        return;
+    }
+
+    const file = fileInput.files[0];
+    const fileName = file.name.toLowerCase();
+
+    // Hide everything first
+    document.getElementById("audioProcessingModule").style.display = "none";
+    document.getElementById("recordingModule").style.display = "none";
+
+    // AUDIO FILE
+    if (
+        fileName.endsWith(".wav") ||
+        fileName.endsWith(".mp3") ||
+        fileName.endsWith(".m4a") ||
+        fileName.endsWith(".flac")
+    ) {
+
+        document.getElementById("audioProcessingModule").style.display = "block";
+
+        const formData = new FormData();
+
+        formData.append(
+            "audio",
+            file
+        );
+
+        formData.append(
+            "language",
+            document.getElementById("audio_language").value
+        );
+
+        sendAudioPipelineRequest(formData);
+    }
+
+    // TEXT FILE
+    else if (
+        fileName.endsWith(".txt") ||
+        fileName.endsWith(".pdf") ||
+        fileName.endsWith(".doc") ||
+        fileName.endsWith(".docx")
+    ) {
+
+        document.getElementById("recordingModule").style.display = "block";
+    }
+
+    else {
+
+        alert("Unsupported file type");
+    }
+}
+
+        async function sendAudioPipelineRequest(formData) {
+    const textPanel = document.getElementById("transcription");
+    textPanel.value = "Accessing Neural Pipeline...\nTranscribing system packets...";
+    
+    try {
+        const response = await fetch("/process_audio", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        // Check if a valid transcription was returned
+        if (data.transcription && data.language) {
+            const cleanText = data.transcription.trim();
+            const upperLang = data.language.toUpperCase();
+            
+            // Set the value once and exit the logic safely
+            textPanel.value = `Detected Language: ${upperLang}\n\n${cleanText}`;
+        } else {
+            // Handle cases where backend sends an error dict like {"transcription": "No Audio Uploaded"}
+            textPanel.value = `⚠️ Server Notice: ${data.transcription || "Unknown processing error."}`;
+        }
+        
+    } catch (error) {
+        console.error("Pipeline failure:", error);
+        alert("Server Interrupted: Audio transcription tracking block encountered a fault.");
+        textPanel.value = "";
+    }
+}
+
+        // Speaker Diarization Module Execution
+      async function runSpeakerDiarization() {
+
+    const outputBox =
+        document.getElementById("speaker_output");
+
+    outputBox.value =
+        "Running Speaker Diarization...\nPlease wait...";
+
+    try {
+
+        const formData = new FormData();
+
+        // Recorded meeting audio
+        if (activeAudioBlob) {
+
+            formData.append(
+                "audio",
+                activeAudioBlob,
+                "meeting.wav"
+            );
+        }
+
+        // Uploaded audio file
+        else {
+
+            const fileInput =
+                document.getElementById("audioFile");
+
+            if (fileInput.files.length === 0) {
+
+                alert("Please upload or record audio first.");
+                return;
+            }
+
+            formData.append(
+                "audio",
+                fileInput.files[0]
+            );
+        }
+
+        const response =
+            await fetch(
+                "/speaker_diarization",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+        const data =
+            await response.json();
+
+        console.log(data);
+
+        outputBox.value =
+            data.transcription;
+
+        // If recording module is open,
+        // automatically show output section
+
+        document.getElementById(
+            "audioProcessingModule"
+        ).style.display = "block";
+
+    }
+    catch(error) {
+
+        console.error(error);
+
+        outputBox.value =
+            "Speaker diarization failed.";
+
+        alert("Speaker diarization failed.");
+    }
+}
+        // Localization & Parsing Engine Integration
+       async function translateConversation() {
+
+
+    const transcriptionBox = document.getElementById("transcription");
+    const translationPanel = document.getElementById("translation");
+
+
+    let transcriptionText = transcriptionBox.value;
+
+
+    // Remove detected language line
+    transcriptionText = transcriptionText
+        .replace(/Detected Language:.*\n?/i, "")
+        .trim();
+
+
+
+    if (!transcriptionText) {
+
+        alert("No transcription available");
+
+        return;
+    }
+
+
+
+    const targetLanguage =
+        document.getElementById("audio_language").value;
+
+
+
+    if(targetLanguage === "auto"){
+
+        alert("Please select target translation language");
+
+        return;
+
+    }
+
+
+
+    const formData = new FormData();
+
+
+    formData.append(
+        "text",
+        transcriptionText
+    );
+
+
+    formData.append(
+        "language",
+        targetLanguage
+    );
+
+
+
+    translationPanel.value =
+        "Translating...";
+
+
+
+    try {
+
+
+        const response = await fetch(
+            "/translate_text",
+            {
+
+                method:"POST",
+
+                body:formData
+
+            }
+        );
+
+
+
+        const data =
+            await response.json();
+
+
+
+        translationPanel.value =
+            data.translation;
+
+
+
+    }
+
+
+    catch(error){
+
+
+        console.error(
+            "Translation error:",
+            error
+        );
+
+
+        translationPanel.value =
+            "Translation failed";
+
+    }
+
+}
+        // Workspace Cleanup Handling
+        function clearWorkspace() {
+            document.getElementById("uploadedAudioPlayer").src = "";
+            document.getElementById("audioFile").value = "";
+            document.getElementById("transcription").value = "";
+            document.getElementById("speaker_output").value = "";
+            document.getElementById("translation").value = "";
+            activeAudioBlob = null;
+            if(window.latestMeetingBlob) window.latestMeetingBlob = null;
+            console.log("Memory frames clear.");
+        }
+       function handleFileSelection() {
+
+    const fileInput = document.getElementById("audioFile");
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    const fileName = file.name.toLowerCase();
+
+    // Preview only audio files
+    if (
+        fileName.endsWith(".wav") ||
+        fileName.endsWith(".mp3") ||
+        fileName.endsWith(".m4a") ||
+        fileName.endsWith(".flac")
+    ) {
+
+        previewSelectedAudio();
+    }
+}
+
+
+
+let mediaRecorder;
+let recordedChunks = [];
+let wavesurfer;
+
+window.addEventListener("load", () => {
+
+    wavesurfer = WaveSurfer.create({
+        container: "#waveform",
+        waveColor: "#007bff",
+        progressColor: "#0056b3",
+        height: 100
+    });
+
+});
+
+async function startRecording() {
+
+    try {
+
+        const stream =
+            await navigator.mediaDevices.getUserMedia({
+                audio: true
+            });
+
+        recordedChunks = [];
+
+        mediaRecorder =
+            new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+
+            if (e.data.size > 0) {
+                recordedChunks.push(e.data);
+            }
+
+        };
+
+        mediaRecorder.start();
+
+        alert("Meeting Recording Started");
+
+    }
+
+    catch (err) {
+
+        console.error(err);
+
+        alert(
+            "Microphone permission denied."
+        );
+    }
+}
+
+function stopRecording() {
+
+    if (!mediaRecorder) {
+
+        alert("Recording not started.");
+
+        return;
+    }
+
+    mediaRecorder.stop();
+
+    mediaRecorder.onstop = () => {
+
+        activeAudioBlob =
+            new Blob(
+                recordedChunks,
+                {
+                    type: "audio/webm"
+                }
+            );
+
+        const audioURL =
+            URL.createObjectURL(
+                activeAudioBlob
+            );
+
+        document.getElementById(
+            "recordedAudio"
+        ).src = audioURL;
+
+        wavesurfer.load(audioURL);
+
+        alert(
+            "Recording completed.\nNow click Run Speaker Diarization."
+        );
+    };
+}
+
+
+
+
+    </script>
+</body>
+
+</html>

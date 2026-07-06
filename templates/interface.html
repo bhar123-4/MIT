@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Meeting & Recording Interface</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+
+            background:#f4f6f9;
+
+            min-height:100vh;
+
+            display:flex;
+
+            justify-content:center;
+
+            align-items:center;
+        }
+
+        .container{
+
+            width:90%;
+
+            max-width:1000px;
+
+            display:flex;
+
+            gap:30px;
+
+            justify-content:center;
+
+            flex-wrap:wrap;
+        }
+
+        .card{
+
+            background:white;
+
+            width:420px;
+
+            padding:30px;
+
+            border-radius:20px;
+
+            text-align:center;
+
+            box-shadow:0 4px 15px rgba(0,0,0,0.1);
+
+            transition:0.3s;
+        }
+
+        .card:hover{
+
+            transform:translateY(-8px);
+
+            box-shadow:0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .icon{
+
+            font-size:60px;
+
+            margin-bottom:20px;
+        }
+
+        h2{
+
+            margin-bottom:15px;
+
+            color:#222;
+        }
+
+        p{
+
+            color:#666;
+
+            line-height:1.6;
+
+            margin-bottom:25px;
+        }
+
+        .btn{
+
+            display:inline-block;
+
+            padding:12px 25px;
+
+            text-decoration:none;
+
+            color:white;
+
+            border-radius:10px;
+
+            font-weight:bold;
+        }
+
+        .meeting-btn{
+
+            background:#007bff;
+        }
+
+        .meeting-btn:hover{
+
+            background:#0056b3;
+        }
+
+        .record-btn{
+
+            background:#28a745;
+        }
+
+        .record-btn:hover{
+
+            background:#1e7e34;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- CARD 1 -->
+
+        <div class="card">
+
+            <div class="icon">
+                👥
+            </div>
+
+            <h2>Meeting Module</h2>
+
+            <p>
+
+                Join meeting rooms, view participants,
+                active speaker detection, and share
+                live audio using Socket.IO.
+
+            </p>
+
+            <a href="/meeting"
+               class="btn meeting-btn">
+
+                Open Meeting
+
+            </a>
+
+        </div>
+
+        <!-- CARD 2 -->
+
+        <div class="card">
+
+            <div class="icon">
+                🎙
+            </div>
+
+            <h2>Recording Module</h2>
+
+            <p>
+
+                Record audio, preview recordings,
+                monitor timer, and save recordings
+                for transcription and processing.
+
+            </p>
+
+            <a href="/recording"
+               class="btn record-btn">
+
+                Open Recorder
+
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
