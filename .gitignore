@@ -12,5 +12,20 @@ ffmpeg-8.1.1/
 
 DATABASE/
 users.db
+# Generated reports
+static/report_*.pdf
+
+# Audio files
+*.wav
+*.mp3
+
+# Uploads
+uploads/
+
+# Python cache
+__pycache__/
+
+# FFmpeg source
+ffmpeg-8.1.1/
 
 .vscode/
